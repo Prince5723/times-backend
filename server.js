@@ -11,7 +11,23 @@ const server = http.createServer(async (req, res) => {
         'Access-Control-Allow-Origin': '*'
     };
 
-    if (url.pathname === '/getTimeStories' && req.method === 'GET') {
+    if (url.pathname === '/' && req.method === 'GET') {
+        // Health check endpoint
+        const healthStatus = {
+            status: 'healthy',
+            timestamp: new Date().toISOString(),
+            uptime: process.uptime(),
+            version: '1.0.0',
+            endpoints: [
+                'GET /getTimeStories - Get top 6 article titles and links',
+                'GET /getImages - Get first 3 article images'
+            ]
+        };
+
+        res.writeHead(200, headers);
+        res.end(JSON.stringify(healthStatus, null, 2));
+    }
+    else if (url.pathname === '/getTimeStories' && req.method === 'GET') {
         try {
             const html = await fetchTimeHTML();
             const stories = extractStories(html);
@@ -50,6 +66,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({
             error: 'Not found',
             endpoints: [
+                'GET / - Health check endpoint',
                 'GET /getTimeStories - Get top 6 article titles and links',
                 'GET /getImages - Get first 3 article images'
             ]
@@ -61,6 +78,7 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
     console.log(`Endpoints:`);
+    console.log(`  - http://localhost:${PORT}/ (Health check)`);
     console.log(`  - http://localhost:${PORT}/getTimeStories`);
     console.log(`  - http://localhost:${PORT}/getImages`);
 });
